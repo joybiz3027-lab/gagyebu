@@ -1,4 +1,6 @@
-﻿function render(V){
+﻿const CGO=new Set();
+document.addEventListener('click',e=>{const h=e.target.closest('.cgh');if(!h)return;const g=h.parentElement,n=g.dataset.cg;const on=!g.classList.contains('on');g.classList.toggle('on',on);h.setAttribute('aria-expanded',on);if(on)CGO.add(n);else CGO.delete(n);});
+function render(V){
 const W=['일','월','화','수','목','금','토'];
 const won=v=>Math.round(v).toLocaleString('ko-KR');
 const man=v=>{const a=Math.abs(v);if(a<1e4)return (v<0?'-':'')+Math.round(a).toLocaleString('ko-KR');let s;if(a>=1e8){const e=Math.floor(a/1e8),r=Math.round((a-e*1e8)/1e4);return (v<0?'-':'')+e+'억'+(r?' '+r.toLocaleString('ko-KR')+'만':'');}if(a>=1e6)s=Math.round(a/1e4).toLocaleString('ko-KR');else{s=(Math.round(a/1e3)/10).toFixed(1).replace(/\.0$/,'');}return (v<0?'-':'')+s+'만';};
@@ -40,7 +42,8 @@ const addD=(s,n)=>{const t=new Date(s+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+
 const mdOf=s=>Number(s.slice(5,7))+'/'+Number(s.slice(8));
 
 const T=V.d, perDay=V.per_day||0, todayLeft=perDay-V.today_spent;
-const bills=(V.bills||(V.cards||[]).map(c=>({name:c.name,md:c.due,dday:c.dday,amount:c.amount,due:''}))).filter(b=>b.amount>0);
+const billsAll=(V.bills||(V.cards||[]).map(c=>({name:c.name,md:c.due,dday:c.dday,amount:c.amount,due:''})));
+const bills=billsAll.filter(b=>b.amount>0);
 const ym0=V.today.slice(0,7);
 const ymAdd=(ym,n)=>{const a=ym.split('-').map(Number);const d=new Date(Date.UTC(a[0],a[1]-1+n,1));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');};
 
@@ -121,7 +124,7 @@ const va=`<div class="as"><small>순자산 (가진 것 − 갚을 것)</small><b
   <details class="glass rep"><summary><div class="ri">반복</div><div><b>반복 이체</b><small>진행 중 ${rec.length}건${rec.length?' · '+rec.slice(0,3).map(r=>esc(r.name)).join(', '):''}</small></div></summary>
     <div class="reclist">${rec.map(r=>`<div class="fld"><span>${esc(r.name)}<div class="mini">${esc(r.freq)} ${r.day}일${r.card?' · '+esc(r.card):''} · ${esc(r.kind)}</div></span><b class="num">${won(r.amount)}원</b></div>`).join('')||'<div class="calmsg">등록된 게 없어요</div>'}</div></details>
   <div class="glass gl"><h3>카드값 예정 <span class="mini2">카드앱 금액으로 고칠 수 있어요</span></h3>
-    ${bills.map((b,i)=>`<div class="fld"><span>${esc(b.name)} ${esc(b.md)} 결제<div class="mini">${b.manual?'직접 입력한 금액':'기록으로 계산한 추정값'}</div></span><b class="num">${won(b.amount)}원</b><button type="button" class="mb" data-bill="${i}"${b.due?'':' disabled'}>고치기</button></div>`).join('')||'<div class="calmsg">예정된 카드값이 없어요</div>'}</div>
+    ${(()=>{const gs=[];billsAll.forEach((b,i)=>{let g=gs.find(x=>x.name===b.name);if(!g){g={name:b.name,rows:[]};gs.push(g);}g.rows.push([b,i]);});return gs.map(g=>{const left=g.rows.filter(r=>r[0].amount>0),sum=left.reduce((s,r)=>s+r[0].amount,0),nx=left[0];return `<div class="cg${CGO.has(g.name)?' on':''}" data-cg="${esc(g.name)}"><button type="button" class="cgh" aria-expanded="${CGO.has(g.name)}"><span><span class="nm">${esc(g.name)}</span><span class="sm">${left.length?`${left.length}번 남음 · 다음 ${esc(nx[0].md)}`:'남은 결제 없음'}</span></span><span class="cr"><b class="tt num">${won(sum)}원</b><svg class="cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="cgb">${g.rows.map(([b,i])=>`<div class="fld"><span>${esc(b.md)} 결제<div class="mini">${b.manual?(b.amount===0?'직접 입력 · 미리 냄':'직접 입력한 금액'):'기록으로 계산한 추정값'}</div></span><b class="num">${won(b.amount)}원</b><button type="button" class="mb" data-bill="${i}"${b.due?'':' disabled'}>고치기</button></div>`).join('')}</div></div>`;}).join('')||'<div class="calmsg">예정된 카드값이 없어요</div>';})()}</div>
   <button type="button" class="btn g" id="shin-add">신한통장 입출금 추가</button><button type="button" class="btn" id="shin-fix">신한통장 잔액 고치기</button>`;
 
 /* ───── 화면 조립 ───── */
@@ -272,7 +275,7 @@ document.getElementById('shin-fix').onclick=()=>{
     params:a=>({kind:'shin',type:'잔액',amount:a,date:todayIso,memo:'잔액 맞춤'})});
 };
 document.querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>{
-  const bl=bills[+b.dataset.bill];if(!bl||!bl.due)return;
+  const bl=billsAll[+b.dataset.bill];if(!bl||!bl.due)return;
   form({title:`${bl.name} ${bl.md} 결제 예정액`,html:`<div class="fld"><span>지금 계산된 금액</span><b class="num">${fmtN(bl.amount)}원</b></div>
     <div class="fld"><span>카드앱에 보이는 금액</span><input id="famt" inputmode="numeric" placeholder="${fmtN(bl.amount)}"></div><div class="calmsg">할부가 있으면 계산값과 달라요. 카드앱의 이번 결제 예정 금액을 넣어 주세요</div>`,
     params:a=>({kind:'bill',card:bl.name,due:bl.due,amount:a,date:todayIso})});

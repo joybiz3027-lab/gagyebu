@@ -1,4 +1,4 @@
-@font-face{font-family:'Pretendard';font-weight:45 920;font-display:swap;
+﻿@font-face{font-family:'Pretendard';font-weight:45 920;font-display:swap;
   src:local('Pretendard Variable'),local('Pretendard'),
   url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2')}
 @font-face{font-family:'NeoGB';font-weight:900;font-display:swap;src:url('https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-eHv.woff') format('woff')}
@@ -545,3 +545,13 @@ body.mopen .vnav{display:none}
 .tdl .t small{font-size:11.5px;color:var(--mute)}
 .tdl .ic,.sheet li .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.09)!important;color:#c9d3ef!important}
 .tdl .ic svg{width:17px;height:17px}
+
+/* 카드값 예정: 카드별 접기·펼치기 */
+.cg{border-bottom:1px solid var(--line)}.cg:last-child{border-bottom:0}
+.cgh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;width:100%;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.cgh .nm{display:block;font-size:15px;font-weight:700}.cgh .sm{display:block;font-size:12px;color:var(--mute);margin-top:3px}
+.cgh .cr{display:flex;align-items:center;gap:8px;flex:none}.cgh .tt{font-weight:800;font-size:16px;white-space:nowrap}
+.cgh .cv{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;transition:transform .2s}.cg.on .cv{transform:rotate(180deg)}
+.cgh:focus-visible{outline:2px solid rgba(76,139,255,.8);outline-offset:2px;border-radius:10px}
+.cgb{display:none;padding:0 0 6px 10px;border-left:2px solid rgba(76,139,255,.5);margin:0 0 12px 2px}.cg.on .cgb{display:block}.cgb .fld{padding:10px 0}
+@media (prefers-reduced-motion:reduce){.cgh .cv{transition:none}}
