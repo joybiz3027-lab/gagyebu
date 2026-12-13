@@ -553,5 +553,5 @@ body.mopen .vnav{display:none}
 .cgh .cr{display:flex;align-items:center;gap:8px;flex:none}.cgh .tt{font-weight:800;font-size:16px;white-space:nowrap}
 .cgh .cv{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;transition:transform .2s}.cg.on .cv{transform:rotate(180deg)}
 .cgh:focus-visible{outline:2px solid rgba(76,139,255,.8);outline-offset:2px;border-radius:10px}
-.cgb{display:none;padding:0 0 6px 10px;border-left:2px solid rgba(76,139,255,.5);margin:0 0 12px 2px}.cg.on .cgb{display:block}.cgb .fld{padding:10px 0}
+.cgb{display:none;padding:2px 14px;margin:0 0 12px;background:rgba(255,255,255,.05);border-radius:14px}.cg.on .cgb{display:block}.cgb .fld{padding:12px 0;gap:12px}.cgb .fld>b{margin-left:auto;text-align:right}
 @media (prefers-reduced-motion:reduce){.cgh .cv{transition:none}}
