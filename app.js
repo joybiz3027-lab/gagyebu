@@ -1,7 +1,7 @@
-﻿function render(V){
+function render(V){
 const W=['일','월','화','수','목','금','토'];
 const won=v=>Math.round(v).toLocaleString('ko-KR');
-const man=v=>{const a=Math.abs(v);if(a<1e4)return (v<0?'-':'')+Math.round(a).toLocaleString('ko-KR');let s;if(a>=1e8){const e=Math.floor(a/1e8),r=Math.round((a-e*1e8)/1e4);return (v<0?'-':'')+e+'억'+(r?' '+r.toLocaleString('ko-KR')+'만':'');}if(a>=1e6)s=Math.round(a/1e4).toLocaleString('ko-KR');else{s=(Math.round(a/1e3)/10).toFixed(1).replace(/\.0$/,'');}return (v<0?'-':'')+s+'만';};
+const man=v=>(v<0?'-':'')+Math.abs(Math.round(v)).toLocaleString('ko-KR')+'원';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const I={
   ref:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
@@ -55,7 +55,7 @@ const payIso=V.end?addD(V.end,1):'';
 let dueTxt='';
 if(bills.length){const first=bills.slice().sort((a,b)=>a.dday-b.dday)[0];const same=bills.filter(b=>b.md===first.md);
   dueTxt=`<div class="cl ov"><span>${esc(first.md)} 낼 카드값<small>${same.map(b=>esc(b.name.replace('카드',''))+' '+won(b.amount)+'원').join(' · ')}</small></span><b class="num">${man(same.reduce((s,b)=>s+b.amount,0))}</b></div>`;}
-h+=`<div class="wallet o2"><div class="card${bud<0?' ov':''}"><div class="k">${bud<0?'이미 넘은 돈':`${payIso?mdOf(payIso)+' ':''}월급날까지 쓸 돈`}</div><div class="v num">${Math.abs(bm)}<small>만</small></div>
+h+=`<div class="wallet o2"><div class="card${bud<0?' ov':''}"><div class="k">${bud<0?'이미 넘은 돈':`${payIso?mdOf(payIso)+' ':''}월급날까지 쓸 돈`}</div><div class="v num">${won(Math.abs(bud))}<small>원</small></div>
   <div class="ft"><b class="num">${bud<0?'통장 돈이 모자라':`하루 ${won(perDay)}원 · ${V.days_left}일`}</b></div></div>${dueTxt}
   ${F?`<div class="src num">${esc(F.acct)} ${man(F.bal)} − 낼 카드값 ${man(F.bills)}${F.fixed?` − 통장 예정 ${man(F.fixed)}`:''}</div>`:''}</div>`;
 if(V.next.length){
@@ -87,17 +87,18 @@ const have=(BK?BK.accts:[]).map(a=>[a.name,a.bal,'문자로 자동']);
 if(V.shin)have.push(['신한 월급통장',V.shin.bal,`직접 입력 · ${md2(V.shin.at)}`]);else have.push(['신한 월급통장',null,'아직 입력 안 함']);
 EXB.filter(r=>r[0]==='자산').forEach(r=>have.push([r[1],r[2],'']));
 function md2(s){return String(s||'').slice(5,10).replace('-','/').replace(/^0/,'');}
-const hv=have.reduce((s,r)=>s+(r[1]||0),0);
+const hv=have.reduce((s,r)=>s+(r[1]||0),0),known=have.some(r=>r[1]!=null);
 const billSum=bills.reduce((s,b)=>s+b.amount,0);
 const byCard={};bills.forEach(b=>{const k=b.name.replace('카드','');byCard[k]=(byCard[k]||0)+b.amount;});
 const owe=Object.keys(byCard).map(k=>[k,byCard[k],'']).concat(EXB.filter(r=>r[0]==='부채').map(r=>[r[1],r[2],'']));
 const ow=owe.reduce((s,r)=>s+(r[1]||0),0);
 const net=hv-ow;
-const big=v=>`${v<0?'-':''}${man(Math.abs(v)).replace(/(억|만)/g,'<i>$1</i>')}`;
+const big=v=>`${v<0?'-':''}${won(Math.abs(v))}<i>원</i>`;
 /* 자산 변화: 이 폰에 달마다 하나씩 기록해 둠 (지난달 기록은 오늘부터 쌓임) */
 let SN={};try{SN=JSON.parse(localStorage.getItem('gb_net')||'{}')||{};}catch(e){SN={};}
 if(have.some(r=>r[1]!=null)){SN[ym0]=net;try{localStorage.setItem('gb_net',JSON.stringify(SN));}catch(e){}}
 function chartSvg(n){
+  if(Object.keys(SN).filter(k=>SN[k]!=null).length<2)return '<div class="calmsg" style="padding:44px 12px">기록을 쌓는 중이에요. 달마다 한 번씩 쌓여서 두 달째부터 그래프가 보여요</div>';
   if(!n){const ks=Object.keys(SN).sort();const first=ks.length?ks[0]:ym0;let c=1;while(ymAdd(first,c-1)<ym0&&c<24)c++;n=Math.max(6,c);}
   const mons=[];for(let i=n-1;i>=0;i--)mons.push(ymAdd(ym0,-i));
   const have2=mons.map(m=>SN[m]).filter(v=>v!=null);
@@ -107,22 +108,21 @@ function chartSvg(n){
   mons.forEach((m,i)=>{const v=SN[m];if(v==null)g+=`<circle cx="${px(i)}" cy="92" r="4" fill="none" stroke="rgba(255,255,255,.4)"/>`;else pts.push(`${px(i)},${sy(v)}`);});
   if(pts.length>1)g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#4c8bff" stroke-width="2.5"/>`;
   mons.forEach((m,i)=>{const v=SN[m];if(v!=null)g+=`<circle cx="${px(i)}" cy="${sy(v)}" r="${i===n-1?7:4}" fill="#4c8bff"/>`;});
-  const lastY=sy(net),tx0=Math.min(px(n-1)-48,198),ty=Math.max(lastY-44,2);
-  const tip=`<line x1="${px(n-1)}" y1="${ty+26}" x2="${px(n-1)}" y2="${lastY-7}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3"/><rect x="${tx0}" y="${ty}" width="96" height="26" rx="13" fill="rgba(255,255,255,.92)"/><text x="${tx0+48}" y="${ty+18}" text-anchor="middle" font-size="12" font-weight="700" fill="#111">${Number(ym0.slice(5))}월 · ${man(net)}</text>`;
+  const lastY=sy(net),tx0=Math.min(px(n-1)-64,172),ty=Math.max(lastY-44,2);
+  const tip=`<line x1="${px(n-1)}" y1="${ty+26}" x2="${px(n-1)}" y2="${lastY-7}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3"/><rect x="${tx0}" y="${ty}" width="128" height="26" rx="13" fill="rgba(255,255,255,.92)"/><text x="${tx0+64}" y="${ty+18}" text-anchor="middle" font-size="12" font-weight="700" fill="#111">${Number(ym0.slice(5))}월 · ${man(net)}</text>`;
   const step=n>12?Math.ceil(n/6):1;
   const labs=mons.map((m,i)=>(i%step===0||i===n-1)?`<text x="${px(i)}" y="118" text-anchor="middle" font-size="11" fill="#9b9ba5">${Number(m.slice(5))}월</text>`:'').join('');
   return `<svg viewBox="0 0 300 124" width="100%" role="img" aria-label="자산 변화 그래프">${g}${tip}${labs}</svg>`;
 }
 const rec=V.recur||[];
-const va=`<div class="as"><small>순자산 (가진 것 − 갚을 것)</small><b class="num">${big(net)}</b></div>
-  <div class="two2"><div class="glass pos"><small>가진 것</small><b class="num">${man(hv)}</b>${have.map(r=>`<em>${esc(r[0].replace(' 월급통장','').replace('생활비통장','생활비').replace('통장',''))} ${r[1]==null?'—':man(r[1])}${/^문자/.test(r[2])?' (자동)':/^직접/.test(r[2])?' (직접)':''}</em>`).join('')}</div>
+const va=`<div class="as"><small>순자산 (가진 것 − 갚을 것)</small><b class="num${known?'':' unk'}">${known?big(net):'알 수 없어요'}</b>${known?'':'<span class="asn">통장 잔액을 아직 몰라서 계산하지 않아요. iM 문자가 한 통 오면 채워져요</span>'}</div>
+  <div class="two2"><div class="glass pos"><small>가진 것</small><b class="num">${known?man(hv):'—'}</b>${have.map(r=>`<em>${esc(r[0].replace(' 월급통장','').replace('생활비통장','생활비').replace('통장',''))} ${r[1]==null?'—':man(r[1])}${/^문자/.test(r[2])?' (자동)':/^직접/.test(r[2])?' (직접)':''}</em>`).join('')}</div>
   <div class="glass neg"><small>갚을 것</small><b class="num">${man(ow)}</b>${owe.map(r=>`<em>${esc(r[0])} ${man(r[1])}</em>`).join('')}</div></div>
   <div class="chh"><h3>자산 변화</h3><div class="seg" id="rseg"><button type="button" data-r="6" class="on">6개월</button><button type="button" data-r="12">1년</button><button type="button" data-r="0">전체</button></div></div>
   <div class="glass chart2"><div id="chartbox"></div></div>
   <details class="glass rep"><summary><div class="ri">반복</div><div><b>반복 이체</b><small>진행 중 ${rec.length}건${rec.length?' · '+rec.slice(0,3).map(r=>esc(r.name)).join(', '):''}</small></div></summary>
     <div class="reclist">${rec.map(r=>`<div class="fld"><span>${esc(r.name)}<div class="mini">${esc(r.freq)} ${r.day}일${r.card?' · '+esc(r.card):''} · ${esc(r.kind)}</div></span><b class="num">${won(r.amount)}원</b></div>`).join('')||'<div class="calmsg">등록된 게 없어요</div>'}</div></details>
-  <div class="glass gl"><div class="bthd"><b>카드값 예정</b><span>줄을 누르면 고쳐요</span></div>
-    ${(()=>{const W2=['일','월','화','수','목','금','토'];const gs=[];billsAll.forEach((b,i)=>{const k=b.due||b.md;let g=gs.find(x=>x.k===k);if(!g){g={k:k,due:b.due,md:b.md,rows:[]};gs.push(g);}g.rows.push([b,i]);});gs.sort((x,y)=>String(x.due||x.md)<String(y.due||y.md)?-1:1);const nx=gs.findIndex(g=>g.rows.some(r=>r[0].amount>0));return gs.length?`<div class="btl">${gs.map((g,gi)=>{const tot=g.rows.reduce((s,r)=>s+r[0].amount,0),wd=g.due?W2[new Date(g.due+'T00:00:00Z').getUTCDay()]:'';return `<div class="btd${gi===nx?' nx':''}"><div class="bth"><span class="bdt">${esc(g.md)}${wd?` (${wd})`:''} 출금${gi===nx?'<em>다음</em>':''}</span><b class="btt num">${won(tot)}원</b></div>${g.rows.slice().sort((x,y)=>y[0].amount-x[0].amount).map(([b,i])=>{const ok=!!b.manual,lab=ok?(b.amount===0?'미리 냄':'카드앱 금액'):'추정';return `<button type="button" class="btr" data-bill="${i}"${b.due?'':' disabled'}><span class="bnm">${esc(b.name)}<span class="bst${ok?' ok':''}"><i></i>${lab}</span></span><b class="bam num">${won(b.amount)}원</b><span class="mb">고치기</span></button>`;}).join('')}</div>`;}).join('')}</div>`:'<div class="calmsg">예정된 카드값이 없어요</div>';})()}</div>
+  <section class="bl7" id="bl7"></section>
   <button type="button" class="btn g" id="shin-add">신한통장 입출금 추가</button><button type="button" class="btn" id="shin-fix">신한통장 잔액 고치기</button>`;
 
 /* ───── 화면 조립 ───── */
@@ -157,12 +157,12 @@ function drawCal(M){
   document.getElementById('cout').textContent=won(M.month_spent||0)+'원';
   let ch=W.map((w,i)=>`<div class="w${i==0?' su':i==6?' sa':''}">${w}</div>`).join('');
   for(let i=0;i<M.lead;i++)ch+='<div class="c x"></div>';
-  for(let d=1;d<=M.nDays;d++){const v=M.daily[d-1]||0;const c=['c',lv(v)];let lab=v?fmt(v):'';
+  for(let d=1;d<=M.nDays;d++){const v=M.daily[d-1]||0;const c=['c',lv(v)];let lab=v?won(v):'';
     const pl=(M.plans&&M.plans[d])||[];
     if((M.cur&&d>T)||M.ym>ym0)c.push('f');
     if(M.cur&&!v&&d<T)c.push('past0');
     if(M.cur&&d===T)c.push('today');
-    if(!v&&pl.length){c.push('sub');lab=fmt(pl.reduce((s,p)=>s+p[1],0));}
+    if(!v&&pl.length){c.push('sub');lab=won(pl.reduce((s,p)=>s+p[1],0));}
     if(d===M.payday){c.push('pay');if(!v&&!pl.length)lab='월급';}
     ch+=`<button type="button" class="${c.join(' ')}" data-d="${d}" aria-label="${M.m}월 ${d}일 상세"><b>${d}</b><span class="num">${lab}</span></button>`;}
   document.getElementById('cal').innerHTML=ch;
@@ -272,12 +272,40 @@ document.getElementById('shin-fix').onclick=()=>{
   form({title:'신한 월급통장 잔액 고치기',html:`<div class="fld"><span>지금 잔액</span><input id="famt" inputmode="numeric" placeholder="${fmtN(shinBal)}"></div><div class="calmsg">신한 앱에 보이는 잔액을 그대로 넣어 주세요</div>`,
     params:a=>({kind:'shin',type:'잔액',amount:a,date:todayIso,memo:'잔액 맞춤'})});
 };
-document.querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>{
-  const bl=billsAll[+b.dataset.bill];if(!bl||!bl.due)return;
+function openBill(i){
+  const bl=billsAll[i];if(!bl||!bl.due)return;
   form({title:`${bl.name} ${bl.md} 결제 예정액`,html:`<div class="fld"><span>지금 계산된 금액</span><b class="num">${fmtN(bl.amount)}원</b></div>
     <div class="fld"><span>카드앱에 보이는 금액</span><input id="famt" inputmode="numeric" placeholder="${fmtN(bl.amount)}"></div><div class="calmsg">할부가 있으면 계산값과 달라요. 카드앱의 이번 결제 예정 금액을 넣어 주세요</div>`,
     params:a=>({kind:'bill',card:bl.name,due:bl.due,amount:a,date:todayIso})});
-});
+}
+/* 카드값 예정: 출금일 탭 + 큰 합계 + 카드별 줄 (페이북 명세서 모양) */
+function drawBills(){
+  const box=document.getElementById('bl7');if(!box)return;
+  const W2=['일','월','화','수','목','금','토'];
+  const gs=[];billsAll.forEach((b,i)=>{const k=b.due||b.md;let g=gs.find(x=>x.k===k);if(!g){g={k:k,due:b.due,md:b.md,rows:[]};gs.push(g);}g.rows.push([b,i]);});
+  gs.sort((x,y)=>String(x.due||x.md)<String(y.due||y.md)?-1:1);
+  if(!gs.length){box.innerHTML='<div class="bl7h">카드값 예정</div><div class="calmsg">예정된 카드값이 없어요</div>';return;}
+  const nx=Math.max(0,gs.findIndex(g=>g.rows.some(r=>r[0].amount>0)));
+  let sel=(typeof window.__bl7==='number'&&window.__bl7<gs.length)?window.__bl7:nx;
+  const mon=g=>Number(String(g.md).split('/')[0]);
+  const tab=(g,i)=>{const dup=gs.filter(x=>mon(x)===mon(g)).length>1;return `<button type="button" class="bl7t${i===sel?' on':''}" data-g="${i}">${dup?esc(g.md):mon(g)+'월'} 출금</button>`;};
+  const g=gs[sel],tot=g.rows.reduce((s,r)=>s+r[0].amount,0);
+  const wd=g.due?W2[new Date(g.due+'T00:00:00Z').getUTCDay()]+'요일':'';
+  const dl=g.due?g.due.slice(2).replace(/-/g,'.'):esc(g.md);
+  const logo=n=>/삼성/.test(n)?['s','삼성']:/iM|아이엠/i.test(n)?['m','iM']:['x',String(n).slice(0,2)];
+  const rows=g.rows.slice().sort((x,y)=>y[0].amount-x[0].amount).map(([b,i])=>{
+    const lg=logo(b.name),ok=!!b.manual,chip=ok?(b.amount===0?'미리 냄':'확정'):'추정';
+    return `<button type="button" class="bl7r" data-bill="${i}"${b.due?'':' disabled'}><span class="bl7l ${lg[0]}">${esc(lg[1])}</span><span class="bl7n">${esc(b.name)}<span class="bl7c${ok?' ok':''}">${chip}</span></span><b class="bl7a num">${won(b.amount)}원</b><span class="bl7v">›</span></button>`;}).join('');
+  box.innerHTML=`<div class="bl7h">카드값 예정</div>
+    <div class="bl7ts">${gs.map(tab).join('')}</div>
+    <div class="bl7big num">${won(tot)}<small>원</small></div>
+    <div class="bl7st">${esc(g.md)}${wd?' '+wd:''} 출금${sel===nx?' · 다음 출금':''}</div>
+    <div class="bl7d">${esc(dl)}</div>${rows}
+    <div class="bl7hint">줄을 누르면 카드앱 금액으로 고칠 수 있어요</div>`;
+  box.querySelectorAll('.bl7t').forEach(t=>t.onclick=()=>{window.__bl7=+t.dataset.g;drawBills();});
+  box.querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>openBill(+b.dataset.bill));
+}
+drawBills();
 }
 
 /* 열쇠 주소: 저장소에 넣지 않는다. 주소 # 뒤나 이 기기 저장소에서만 읽는다 */
@@ -287,7 +315,7 @@ function ok(u){return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?
 function get(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
 function put(u){try{localStorage.setItem(KEY,u);}catch(e){}}
 var st=document.getElementById('state');
-function show(msg,retry){st.innerHTML=msg+(retry?'<br><button type="button" id="retry">다시 불러오기</button>':'');st.classList.add('on');if(retry)document.getElementById('retry').onclick=load;}
+function show(msg,retry){st.innerHTML=msg+(retry?'<br><button type="button" id="retry">다시 불러오기</button> <button type="button" id="reask" class="sec2">주소 다시 넣기</button>':'');st.classList.add('on');if(retry){document.getElementById('retry').onclick=load;document.getElementById('reask').onclick=openAsk;}}
 if(location.hash==='#demo'){ /* 예시 숫자로 화면만 보기 */
   window.gSync=function(){var t=document.getElementById('toast')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'toast',className:'toast'}));t.textContent='예시 화면이라 동기화는 안 돼';t.classList.add('on');setTimeout(function(){t.classList.remove('on');},2500);};
   window.gMonth=function(ym,cb){var a=ym.split('-').map(Number);var n=new Date(Date.UTC(a[0],a[1],0)).getUTCDate();var z=[];for(var i=0;i<n;i++)z.push(0);cb({ym:ym,y:a[0],m:a[1],nDays:n,lead:new Date(Date.UTC(a[0],a[1]-1,1)).getUTCDay(),daily:z,items:{},plans:{},month_spent:0,income:0,payday:0});};
@@ -308,7 +336,7 @@ function load(){
     if(V&&V.today)try{localStorage.setItem('gagyebu_last',JSON.stringify(V));}catch(e){}
     st.classList.remove('on');st.innerHTML='';document.getElementById('app').innerHTML='';
     render(V);last=Date.now();
-  }).catch(function(e){if(hasC){toast('최신 숫자를 못 받았어. 저장된 화면이야');return;}var m=(u||'').match(/macros\/s\/([\w-]+)\/exec\?k=([\w-]+)/);show('숫자를 못 받았어<br><small>'+String(e&&e.message||e).slice(0,120)+'<br>'+(m?'주소 '+m[1].slice(0,8)+'… 열쇠 '+m[2].length+'자':'주소 모양 이상')+(navigator.onLine?'':' · 오프라인')+'</small>',true);});
+  }).catch(function(e){var bad=e instanceof SyntaxError;if(hasC&&!bad){toast('최신 숫자를 못 받았어. 저장된 화면이야');return;}var m=(u||'').match(/macros\/s\/([\w-]+)\/exec\?k=([\w-]+)/);show('숫자를 못 받았어<br><small>'+(bad?'주소나 열쇠가 바뀌었을 수 있어요. 아래 "주소 다시 넣기"를 눌러 주세요':String(e&&e.message||e).slice(0,120))+'<br>'+(m?'주소 '+m[1].slice(0,8)+'… 열쇠 '+m[2].length+'자':'주소 모양 이상')+(navigator.onLine?'':' · 오프라인')+'</small>',true);});
 }
 function toast(msg){var t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t);}t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on');},3500);}
 var busy=false;
@@ -331,7 +359,9 @@ window.gManual=function(p,cb){var q=Object.keys(p).map(function(k){return encode
   fetch(u+'&mode=manual&'+q,{}).then(function(r){return r.json();}).then(cb).catch(function(){cb({ok:false,msg:'연결이 안 돼요. 잠시 뒤 다시 눌러 주세요'});});};
 if(u&&ok(u)){load();
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-last>5*60*1000)load();});
-}else{
+}else{openAsk();}
+function openAsk(){
+  st.classList.remove('on');
   var ask=document.getElementById('ask');ask.hidden=false;
   document.getElementById('save').onclick=function(){
     var v=pick(document.getElementById('url').value);

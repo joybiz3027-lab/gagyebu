@@ -1,4 +1,4 @@
-﻿@font-face{font-family:'Pretendard';font-weight:45 920;font-display:swap;
+@font-face{font-family:'Pretendard';font-weight:45 920;font-display:swap;
   src:local('Pretendard Variable'),local('Pretendard'),
   url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2')}
 @font-face{font-family:'NeoGB';font-weight:900;font-display:swap;src:url('https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-eHv.woff') format('woff')}
@@ -546,21 +546,42 @@ body.mopen .vnav{display:none}
 .tdl .ic,.sheet li .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.09)!important;color:#c9d3ef!important}
 .tdl .ic svg{width:17px;height:17px}
 
-/* 카드값 예정: 출금일 타임라인 */
-.bthd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}.bthd b{font-size:15px;font-weight:700}.bthd span{font-size:12.5px;color:#c9c9d1}
-.btd{position:relative;padding:0 0 18px 22px;border-left:2px solid var(--line);margin-left:6px}
-.btd:last-child{padding-bottom:2px;border-left-color:transparent}
-.btd::before{content:'';position:absolute;left:-7px;top:3px;width:12px;height:12px;border-radius:50%;background:#5b5b66}
-.btd.nx::before{background:#4c8bff;box-shadow:0 0 0 4px rgba(76,139,255,.18)}
-.bth{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.bth .bdt{font-size:13px;font-weight:700;color:#c9c9d1}.bth .bdt em{font-style:normal;color:#4c8bff;margin-left:6px}
-.bth .btt{font-size:24px;font-weight:800;letter-spacing:-.02em}
-.btr{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;margin-top:10px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.btr+.btr{margin-top:0}
-.btr .bnm{flex:1;min-width:0;font-size:15px;font-weight:600}
-.btr .bst{display:flex;background:none;border:0;padding:0;border-radius:0;width:auto;align-items:center;gap:5px;margin-top:3px;font-size:12px;font-weight:600;color:#c9c9d1}
-.btr .bst i{width:8px;height:8px;border-radius:50%;border:1.5px solid #c9c9d1;flex:none;box-sizing:border-box}
-.btr .bst.ok{color:#a9c6ff}.btr .bst.ok i{background:#4c8bff;border-color:#4c8bff}
-.btr .bam{font-size:15px;font-weight:700;white-space:nowrap}
-.btr:focus-visible{outline:2px solid rgba(76,139,255,.8);outline-offset:2px;border-radius:10px}
-.btr:disabled{cursor:default}
+/* 카드값 예정: 페이북 명세서 모양 (출금일 탭, 큰 합계, 확정·추정 표시) */
+.bl7{margin:22px 4px 26px}
+.bl7h{font-size:17px;font-weight:700;margin:0 0 14px}
+.bl7ts{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.bl7t{border:0;font:inherit;font-size:14px;font-weight:700;padding:9px 16px;border-radius:99px;cursor:pointer;color:#c9c9d1;background:rgba(255,255,255,.07)}
+.bl7t.on{background:#fff;color:#111}
+.bl7big{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1}.bl7big small{font-size:20px;font-weight:700;margin-left:2px}
+.bl7st{margin:8px 0 22px;font-size:13px;color:#c9c9d1}
+.bl7d{font-size:14px;font-weight:700;color:#9b9ba5;margin:0 0 4px}
+.bl7r{display:flex;align-items:center;gap:14px;width:100%;padding:14px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bl7r:focus-visible,.bl7t:focus-visible{outline:2px solid rgba(76,139,255,.8);outline-offset:2px;border-radius:12px}
+.bl7r:disabled{cursor:default}
+.bl7l{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.bl7l.s{background:#1f3b8f;color:#cfe0ff}.bl7l.m{background:#0f7a5f;color:#d2fff0}.bl7l.x{background:rgba(255,255,255,.14);color:#e7e7ee}
+.bl7n{flex:1;min-width:0;font-size:17px;font-weight:600}
+.bl7c{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 9px;vertical-align:middle;background:rgba(255,255,255,.12);color:#c9c9d1}
+.bl7c.ok{background:rgba(90,200,150,.2);color:#7fe3b4}
+.bl7a{font-size:18px;font-weight:700;white-space:nowrap}
+.bl7v{color:#9b9ba5;font-size:22px;line-height:1}
+.bl7hint{margin-top:16px;font-size:12.5px;color:#9b9ba5}
+
+/* 달력: 칸 없이 평평하게, 금액은 원 단위 (B안) */
+.cal.big{gap:0}
+.cal.big .c{height:68px;border-radius:0;background:none!important;color:inherit;border-top:1px solid rgba(255,255,255,.08);padding:9px 0 0;gap:7px;box-shadow:none}
+.cal.big .c b{font-size:15px;font-weight:600}
+.cal.big .c span{font-size:11.5px;font-weight:500;color:#c9c9d1;letter-spacing:-.3px}
+.cal.big .c.l3 span,.cal.big .c.l4 span{font-weight:800;color:#fff}
+.cal.big .c.today{box-shadow:none}
+.cal.big .c.today b{min-width:30px;line-height:30px;margin-top:-4px;background:#4c8bff;color:#fff}
+.cal.big .c.pay span{color:#ffb340}.cal.big .c.sub span{color:#8db6ff}
+.cal.big .c.f{opacity:.6}
+.cal.big .c.sel{box-shadow:none;background:rgba(255,255,255,.08)!important;border-radius:12px}
+.cal.big .c.x{border-top-color:transparent}
+/* 원 단위 숫자가 들어갈 자리 */
+.rowb .v{width:96px}.rowb .l{width:76px}
+.as .asn{display:block;font-size:12px;color:var(--mute);margin-top:6px;line-height:1.5}
+.state .sec2{background:rgba(255,255,255,.14);color:var(--ink)}
+.src{line-height:1.5}
+.as b.unk{font-size:26px;font-weight:600;color:var(--mute)}
