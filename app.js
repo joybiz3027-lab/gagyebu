@@ -1,4 +1,4 @@
-function render(V){
+﻿function render(V){
 const W=['일','월','화','수','목','금','토'];
 const won=v=>Math.round(v).toLocaleString('ko-KR');
 const man=v=>{const a=Math.abs(v);if(a<1e4)return (v<0?'-':'')+Math.round(a).toLocaleString('ko-KR');let s;if(a>=1e8){const e=Math.floor(a/1e8),r=Math.round((a-e*1e8)/1e4);return (v<0?'-':'')+e+'억'+(r?' '+r.toLocaleString('ko-KR')+'만':'');}if(a>=1e6)s=Math.round(a/1e4).toLocaleString('ko-KR');else{s=(Math.round(a/1e3)/10).toFixed(1).replace(/\.0$/,'');}return (v<0?'-':'')+s+'만';};
@@ -301,17 +301,17 @@ var u=ok(fromHash)?fromHash:get();
 var last=0;
 function load(){
   show('불러오는 중',false);
-  fetch(u+'&mode=data',{cache:'no-store'}).then(function(r){return r.json();}).then(function(V){
+  fetch(u+'&mode=data&_='+Date.now(),{}).then(function(r){return r.json();}).then(function(V){
     st.classList.remove('on');st.innerHTML='';document.getElementById('app').innerHTML='';
     render(V);last=Date.now();
-  }).catch(function(){show('숫자를 못 받았어',true);});
+  }).catch(function(e){show('숫자를 못 받았어<br><small>'+String(e&&e.message||e).slice(0,120)+'</small>',true);});
 }
 function toast(msg){var t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t);}t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on');},3500);}
 var busy=false;
 window.gSync=function(btn){
   if(busy||!u)return;busy=true;btn.classList.add('busy');btn.querySelector('em').textContent='정리 중';
   var res;
-  fetch(u+'&mode=sync',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){res=j;return fetch(u+'&mode=data',{cache:'no-store'});})
+  fetch(u+'&mode=sync',{}).then(function(r){return r.json();}).then(function(j){res=j;return fetch(u+'&mode=data&_='+Date.now(),{});})
   .then(function(r){return r.json();}).then(function(V){
     document.getElementById('app').innerHTML='';render(V);last=Date.now();busy=false;
     if(!res.ok){toast(res.msg||'정리하다 막혔어');return;}
@@ -322,9 +322,9 @@ window.gSync=function(btn){
   }).catch(function(){busy=false;btn.classList.remove('busy');btn.querySelector('em').textContent='동기화';toast('연결이 안 돼. 잠시 뒤 다시 눌러 줘');});
 };
 window.gReload=load;window.gToast=toast;
-window.gMonth=function(ym,cb){fetch(u+'&mode=month&ym='+encodeURIComponent(ym),{cache:'no-store'}).then(function(r){return r.json();}).then(cb).catch(function(){cb(null);});};
+window.gMonth=function(ym,cb){fetch(u+'&mode=month&ym='+encodeURIComponent(ym),{}).then(function(r){return r.json();}).then(cb).catch(function(){cb(null);});};
 window.gManual=function(p,cb){var q=Object.keys(p).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(p[k]==null?'':p[k]);}).join('&');
-  fetch(u+'&mode=manual&'+q,{cache:'no-store'}).then(function(r){return r.json();}).then(cb).catch(function(){cb({ok:false,msg:'연결이 안 돼요. 잠시 뒤 다시 눌러 주세요'});});};
+  fetch(u+'&mode=manual&'+q,{}).then(function(r){return r.json();}).then(cb).catch(function(){cb({ok:false,msg:'연결이 안 돼요. 잠시 뒤 다시 눌러 주세요'});});};
 if(u&&ok(u)){load();
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-last>5*60*1000)load();});
 }else{
