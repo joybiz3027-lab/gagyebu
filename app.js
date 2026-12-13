@@ -300,11 +300,14 @@ if(ok(fromHash))put(fromHash);
 var u=ok(fromHash)?fromHash:get();
 var last=0;
 function load(){
-  show('불러오는 중',false);
+  var cached=null;try{cached=JSON.parse(localStorage.getItem('gagyebu_last')||'null');}catch(e){}
+  var hasC=!!(cached&&cached.today&&cached.d);
+  if(hasC){try{document.getElementById('app').innerHTML='';render(cached);st.classList.remove('on');st.innerHTML='';}catch(e){hasC=false;show('불러오는 중',false);}}else show('불러오는 중',false);
   fetch(u+'&mode=data&_='+Date.now(),{}).then(function(r){return r.json();}).then(function(V){
+    if(V&&V.today)try{localStorage.setItem('gagyebu_last',JSON.stringify(V));}catch(e){}
     st.classList.remove('on');st.innerHTML='';document.getElementById('app').innerHTML='';
     render(V);last=Date.now();
-  }).catch(function(e){var m=(u||'').match(/macros\/s\/([\w-]+)\/exec\?k=([\w-]+)/);show('숫자를 못 받았어<br><small>'+String(e&&e.message||e).slice(0,120)+'<br>'+(m?'주소 '+m[1].slice(0,8)+'… 열쇠 '+m[2].length+'자':'주소 모양 이상')+(navigator.onLine?'':' · 오프라인')+'</small>',true);});
+  }).catch(function(e){if(hasC){toast('최신 숫자를 못 받았어. 저장된 화면이야');return;}var m=(u||'').match(/macros\/s\/([\w-]+)\/exec\?k=([\w-]+)/);show('숫자를 못 받았어<br><small>'+String(e&&e.message||e).slice(0,120)+'<br>'+(m?'주소 '+m[1].slice(0,8)+'… 열쇠 '+m[2].length+'자':'주소 모양 이상')+(navigator.onLine?'':' · 오프라인')+'</small>',true);});
 }
 function toast(msg){var t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t);}t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on');},3500);}
 var busy=false;
